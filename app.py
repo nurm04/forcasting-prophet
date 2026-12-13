@@ -9,7 +9,7 @@ from prophet import Prophet
 
 st.set_page_config(
     page_title="Peramalan Bisnis — Facebook Prophet & Komparasi Excel",
-    page_icon="🧾",
+    page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -176,161 +176,241 @@ def inject_palette_css():
         section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stWidgetLabel"] span,
         section[data-testid="stSidebar"] [data-testid="stFileUploader"] label {{
             color: {cream_bg} !important;
+            -webkit-text-fill-color: {cream_bg} !important;
             font-weight: 600 !important;
             font-size: 13.5px !important;
             opacity: 1 !important;
         }}
 
-        /* Dropzone File Uploader di Sidebar */
+        /* Sembunyikan row file duplikat di luar dropzone saja, biarkan row di dalam dropzone bisa di-edit warnanya */
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] > section + div,
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] ul,
+        [data-testid="stFileUploaderUploadedFiles"],
+        [data-testid="stFileUploaderPagination"],
+        div[class*="uploadedFile"] {{
+            display: none !important;
+        }}
+
+        /* Dropzone menyatu dengan sidebar cokelat & aksen amber */
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
         section[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {{
             background-color: {cocoa_dropzone} !important;
-            border: 1px dashed rgba(200, 122, 20, 0.75) !important;
-            border-radius: 8px !important;
-            padding: 14px 12px !important;
+            border: 1px dashed rgba(200, 122, 20, 0.85) !important;
+            border-radius: 10px !important;
+            padding: 12px !important;
             display: flex !important;
             flex-direction: column !important;
-            align-items: center !important;
-            justify-content: center !important;
-            gap: 8px !important;
+            align-items: stretch !important;
+            gap: 10px !important;
+            opacity: 1 !important;
+            visibility: visible !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div,
-        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] section {{
-            background: transparent !important;
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div > div {{
             display: flex !important;
-            flex-direction: column !important;
-            align-items: center !important;
-            text-align: center !important;
-            gap: 4px !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
         }}
+
+        /* Default teks di dalam dropzone (di atas latar cokelat #4D301B) */
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] span,
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small,
-        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div {{
-            color: {cream_bg} !important;
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] p {{
+            color: #FFFDF9 !important;
+            -webkit-text-fill-color: #FFFDF9 !important;
             opacity: 1 !important;
+            visibility: visible !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small {{
+            color: #DFC9A6 !important;
+            -webkit-text-fill-color: #DFC9A6 !important;
+            font-size: 11px !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] svg {{
             fill: {amber_primary} !important;
             color: {amber_primary} !important;
+            opacity: 1 !important;
+            visibility: visible !important;
         }}
 
-        /* Tombol Browse / + di dalam Dropzone */
-        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button,
+        /* Paksa semua elemen di dalam row file (baik ber-testid stFileUploaderFile maupun wadah file di dropzone) jadi latar terang & teks cokelat tua */
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"],
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] * {{
+            color: {cocoa_text} !important;
+            -webkit-text-fill-color: {cocoa_text} !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] {{
+            background-color: {cream_card} !important;
+            border: 1px solid {border_cream} !important;
+            border-radius: 8px !important;
+            padding: 8px 10px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 8px !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] small {{
+            color: {cocoa_muted} !important;
+            -webkit-text-fill-color: {cocoa_muted} !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] svg {{
+            fill: {amber_primary} !important;
+            color: {amber_primary} !important;
+        }}
+
+        /* Fallback selector untuk semua versi Streamlit: jika ada elemen di dalam dropzone yang memiliki latar putih/terang atau merupakan baris file */
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stMarkdownContainer"] p,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stMarkdownContainer"] span,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stMarkdownContainer"] div {{
+            color: {cocoa_text} !important;
+            -webkit-text-fill-color: {cocoa_text} !important;
+        }}
+
+        /* Target spesifik semua anak langsung dari wrapper file di dropzone yang memuat nama & ukuran file */
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div:has(button) > div,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div:has(button) > div *,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div:has(> button):not(:has(input[type="file"])) > div:not(:has(button)),
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div:has(> button):not(:has(input[type="file"])) > div:not(:has(button)) * {{
+            color: {cocoa_text} !important;
+            -webkit-text-fill-color: {cocoa_text} !important;
+        }}
+
+        /* Tombol remove di row file dropzone: ikon silang (×) di dalam lingkaran/kotak */
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] button,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div:has(> button):not(:has(input[type="file"])) > button {{
+            background-color: {amber_primary} !important;
+            border: 1px solid {amber_dark} !important;
+            border-radius: 999px !important;
+            width: 24px !important;
+            height: 24px !important;
+            min-width: 24px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: relative !important;
+            font-size: 0 !important;
+            line-height: 0 !important;
+            color: transparent !important;
+            -webkit-text-fill-color: transparent !important;
+            flex-shrink: 0 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] button > *,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] button span,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] button svg,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div:has(> button):not(:has(input[type="file"])) > button > *,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div:has(> button):not(:has(input[type="file"])) > button span,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div:has(> button):not(:has(input[type="file"])) > button svg {{
+            display: none !important;
+            visibility: hidden !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stFileUploaderFile"] button::after,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] div:has(> button):not(:has(input[type="file"])) > button::after {{
+            content: "↻" !important;
+            font-size: 14px !important;
+            line-height: 1 !important;
+            font-weight: 700 !important;
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            visibility: visible !important;
+        }}
+
+        /* Tombol Browse / Pilih File di dropzone */
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > button,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div > button:not([data-testid="stFileUploaderFile"] button),
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] {{
             background-color: {cream_pill} !important;
             color: {cocoa_text} !important;
             border: 1px solid {border_cream} !important;
             border-radius: 6px !important;
             font-weight: 700 !important;
-            font-size: 13px !important;
-            padding: 5px 14px !important;
-            margin-top: 4px !important;
+            font-size: 14px !important;
+            padding: 5px 12px !important;
             opacity: 1 !important;
+            visibility: visible !important;
+            flex-shrink: 0 !important;
         }}
-        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button *,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > button *,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div > button:not([data-testid="stFileUploaderFile"] button) *,
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"] * {{
             color: {cocoa_text} !important;
-            fill: {cocoa_text} !important;
             -webkit-text-fill-color: {cocoa_text} !important;
+            fill: {cocoa_text} !important;
             opacity: 1 !important;
+            visibility: visible !important;
         }}
-        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > button:hover,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div > button:not([data-testid="stFileUploaderFile"] button):hover,
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"]:hover {{
             background-color: {amber_primary} !important;
             border-color: {amber_dark} !important;
         }}
-        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover *,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > button:hover *,
+        section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div > button:not([data-testid="stFileUploaderFile"] button):hover *,
         section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] [data-testid="stBaseButton-secondary"]:hover * {{
             color: #FFFFFF !important;
-            fill: #FFFFFF !important;
             -webkit-text-fill-color: #FFFFFF !important;
+            fill: #FFFFFF !important;
         }}
 
-        /* Item File yang Sudah Ter-upload di Sidebar */
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"],
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] div[data-testid="stFileUploaderFile"] {{
-            background-color: {cream_card} !important;
-            border: 1px solid {border_cream} !important;
+        /* Kartu ringkas file aktif di bawah uploader */
+        .active-file-box {{
+            background-color: #4D301B !important;
+            border: 1px solid rgba(200, 122, 20, 0.55) !important;
+            border-left: 3px solid {amber_primary} !important;
             border-radius: 8px !important;
-            padding: 8px 10px !important;
-            margin-top: 6px !important;
-            display: flex !important;
-            flex-direction: row !important;
-            align-items: center !important;
-            justify-content: space-between !important;
-            gap: 8px !important;
+            padding: 9px 11px !important;
+            margin-top: 8px !important;
+            margin-bottom: 6px !important;
         }}
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] *,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] div,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] span,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] small,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] p {{
-            background-color: transparent !important;
-            background: transparent !important;
-            color: {cocoa_text} !important;
-            -webkit-text-fill-color: {cocoa_text} !important;
-            opacity: 1 !important;
+        .active-file-title {{
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            color: #FFFDF9 !important;
+            -webkit-text-fill-color: #FFFDF9 !important;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }}
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stFileUploaderFileName"],
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stFileUploaderFileName"] * {{
+        .active-file-sub {{
+            font-size: 11px !important;
+            color: #DFC9A6 !important;
+            -webkit-text-fill-color: #DFC9A6 !important;
+            margin-top: 2px;
+        }}
+
+        /* Tombol Ganti / Upload Ulang File di Sidebar */
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:not([data-testid="stFileUploaderDropzone"] button),
+        section[data-testid="stSidebar"] button[kind="secondary"]:not([data-testid="stFileUploaderDropzone"] button) {{
+            width: 100% !important;
+            background-color: {amber_primary} !important;
+            color: #FFFFFF !important;
+            border: 1px solid {amber_dark} !important;
+            border-radius: 7px !important;
             font-weight: 700 !important;
             font-size: 12.5px !important;
-            color: {cocoa_text} !important;
-            -webkit-text-fill-color: {cocoa_text} !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-        }}
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stFileUploaderFileData"],
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stFileUploaderFileData"] *,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stFileUploaderFileSize"],
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] [data-testid="stFileUploaderFileSize"] * {{
-            font-size: 11px !important;
-            font-weight: 600 !important;
-            color: {cocoa_muted} !important;
-            -webkit-text-fill-color: {cocoa_muted} !important;
-        }}
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderFile"] svg:not([data-testid="stFileUploaderDeleteBtn"] svg) {{
-            fill: {amber_primary} !important;
-            color: {amber_primary} !important;
+            padding: 7px 12px !important;
+            margin-top: 2px !important;
+            margin-bottom: 6px !important;
             opacity: 1 !important;
         }}
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDeleteBtn"] button {{
-            width: 28px !important;
-            height: 28px !important;
-            min-width: 28px !important;
-            padding: 0 !important;
-            background-color: {cream_pill} !important;
-            color: {cocoa_text} !important;
-            border: 1px solid #D8C39E !important;
-            border-radius: 6px !important;
-            opacity: 1 !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-        }}
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDeleteBtn"] button *,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDeleteBtn"] button svg,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDeleteBtn"] button svg path {{
-            width: 14px !important;
-            height: 14px !important;
-            fill: {cocoa_text} !important;
-            stroke: {cocoa_text} !important;
-            color: {cocoa_text} !important;
-            -webkit-text-fill-color: {cocoa_text} !important;
-            opacity: 1 !important;
-        }}
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDeleteBtn"] button:hover {{
-            background-color: {amber_primary} !important;
-            border-color: {amber_dark} !important;
-        }}
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDeleteBtn"] button:hover *,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDeleteBtn"] button:hover svg,
-        body .stApp section[data-testid="stSidebar"] [data-testid="stFileUploader"] [data-testid="stFileUploaderDeleteBtn"] button:hover svg path {{
-            fill: #FFFFFF !important;
-            stroke: #FFFFFF !important;
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:not([data-testid="stFileUploaderDropzone"] button) *,
+        section[data-testid="stSidebar"] button[kind="secondary"]:not([data-testid="stFileUploaderDropzone"] button) * {{
             color: #FFFFFF !important;
             -webkit-text-fill-color: #FFFFFF !important;
+            opacity: 1 !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:not([data-testid="stFileUploaderDropzone"] button):hover,
+        section[data-testid="stSidebar"] button[kind="secondary"]:not([data-testid="stFileUploaderDropzone"] button):hover {{
+            background-color: {amber_dark} !important;
+            border-color: #7A4605 !important;
         }}
 
         /* Slider & Selectbox di Sidebar */
@@ -489,6 +569,8 @@ def inject_palette_css():
             border-radius: 4px;
             font-weight: 600;
             font-size: 11.5px;
+            white-space: nowrap;
+            flex-shrink: 0;
         }}
 
         /* Method Note & Empty State Card */
@@ -976,10 +1058,14 @@ def calc_metrics(y_true: np.ndarray, y_pred: np.ndarray):
 
 pal = inject_palette_css()
 
+if "uploader_key" not in st.session_state:
+    st.session_state["uploader_key"] = 0
+
 st.sidebar.markdown('<div class="sb-section-label">Dataset</div>', unsafe_allow_html=True)
 uploaded_file = st.sidebar.file_uploader(
     "Upload Dataset Excel (.xlsx)",
     type=["xlsx"],
+    key=f"excel_uploader_{st.session_state['uploader_key']}",
     help="Wajib mengupload file Excel (.xlsx) dengan minimal 24 data bulan berurutan",
 )
 st.sidebar.markdown(
